@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Workout & Diet Plans for a Healthier You</title>
+    <link rel="icon" href="Images/logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="Css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,100..700;1,100..700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0f1724;
+            --card: rgba(11, 18, 32, 0.8);
+            --muted: #9aa4b2;
+            --accent: #06b6d4;
+            --glass: rgba(255, 255, 255, 0.06);
+            --text: #e6eef6;
+            --error: #ef4444;
+            --success: #10b981;
+            --light-bg: #f5f5f5;
+            --light-card: rgba(255, 255, 255, 0.9);
+            --light-text: #1f2937;
+            --light-muted: #6b7280;
+        }
+
+        [data-theme="light"] {
+            --bg: var(--light-bg);
+            --card: var(--light-card);
+            --text: var(--light-text);
+            --muted: var(--light-muted);
+            --glass: rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            font-family: "Josefin Sans", sans-serif;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px 0 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        p {
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        .card {
+            border: 1px solid;
+            background: var(--card);
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-container {
+            position: relative;
+        }
+
+        .form-toggle {
+            display: none;
+            cursor: pointer;
+            color: var(--accent);
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        form.grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+        }
+
+        form.grid.collapsed {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        label {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--glass);
+            background: var(--glass);
+            color: var(--text);
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+
+        button {
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 0;
+            background: var(--accent);
+            color: #042027;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button.secondary {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--glass);
+        }
+
+        button.secondary:hover {
+            background: var(--glass);
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input,
+        .filter-bar button {
+            max-width: 200px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            background: var(--card);
+            z-index: 1;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-top: 1px solid white;
+            text-align: center;
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .row-actions button {
+            margin-right: 8px;
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+
+        .total-line {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            align-items: center;
+            padding-top: 12px;
+            font-size: 14px;
+        }
+
+        .editing {
+            border: 2px solid var(--accent);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                border-color: var(--accent);
+            }
+
+            50% {
+                border-color: transparent;
+            }
+
+            100% {
+                border-color: var(--accent);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .form-toggle {
+                display: block;
+            }
+
+            form.grid {
+                max-height: 1000px;
+                opacity: 1;
+            }
+
+            form.grid.collapsed {
+                max-height: 0;
+                opacity: 0;
+            }
+
+            .filter-bar input,
+            .filter-bar button {
+                max-width: 100%;
+            }
+        }
+
+        .cta-button {
+            margin: 20px;
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #d9db4d;
+            color: #000;
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            border: 2px solid #d9db4d;
+        }
+
+        .cta-button:hover {
+            background-color: transparent;
+            border-color: #fff;
+            color: #fff;
+        }
+
+
+        footer {
+            background-color: transparent;
+            color: #fff;
+            padding: 2rem 0;
+            text-align: center;
+            width: 100%;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .footer-content p {
+            margin: 0;
+            font-size: 1rem;
+            color: #ddd;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .social-icons a {
+            color: #fff;
+            font-size: 1.5rem;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .social-icons a:hover {
+            color: #1e90ff;
+        }
+    </style>
+</head>
+
+<body>
+    <section>
+        <div class="container">
+            <h1>Day Meal Tracker</h1>
+            <div class="form-container">
+                <div class="form-toggle" id="formToggle">Show Form</div>
+                <form id="mealForm" class="grid" autocomplete="off">
+                    <div>
+                        <label for="mealType">Meal</label>
+                        <select id="mealType" aria-label="Meal type">
+                            <option>Breakfast</option>
+                            <option>Snack</option>
+                            <option>Lunch</option>
+                            <option>Snack</option>
+                            <option>Dinner</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="menu">Menu</label>
+                        <input id="menu" name="menu" type="text" required pattern="[A-Za-z0-9 ./,;''\[\]\{\}\*\-+]+"
+                            aria-label="Menu description"
+                            title="Menu can include letters, numbers, and special characters (./,;''[]{}*-+)" />
+                    </div>
+                    <div>
+                        <label for="calories">Calories</label>
+                        <input id="calories" name="calories" type="number" min="0" step="0.1" required
+                            aria-label="Calories" />
+                    </div>
+                    <div>
+                        <label for="protein">Protein (g)</label>
+                        <input id="protein" name="protein" type="number" min="0" step="0.1" required
+                            aria-label="Protein in grams" />
+                    </div>
+                    <div>
+                        <label for="carbs">Carbs (g)</label>
+                        <input id="carbs" name="carbs" type="number" min="0" step="0.1" required
+                            aria-label="Carbohydrates in grams" />
+                    </div>
+                    <div>
+                        <label for="fats">Fats (g)</label>
+                        <input id="fats" name="fats" type="number" min="0" step="0.1" required
+                            aria-label="Fats in grams" />
+                    </div>
+                    <div>
+                        <label for="time">Time</label>
+                        <input id="time" name="time" type="time" aria-label="Time of meal" />
+                    </div>
+                    <div>
+                        <label for="date">Date</label>
+                        <input id="date" name="date" type="date" required aria-label="Date of meal" />
+                    </div>
+                    <div style="grid-column:1/-1;text-align:right;margin-top:12px">
+                        <button type="submit" id="saveBtn">Add Entry</button>
+                        <button type="button" id="clearBtn" class="secondary">Clear</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="filter-bar">
+                <input type="text" id="searchInput" placeholder="Search by menu..." aria-label="Search meals by menu">
+                <input type="date" id="startDate" aria-label="Start date for filtering">
+                <input type="date" id="endDate" aria-label="End date for filtering">
+                <button onclick="exportData()" class="secondary">Export Data</button>
+                <input type="file" id="importFile" accept=".json" style="display: none;" aria-label="Import meal data">
+                <button onclick="document.getElementById('importFile').click()" class="secondary">Import Data</button>
+            </div>
+
+            <div id="tablesContainer"></div>
+        </div>
+        <a href="foods.html" class="cta-button">Get Back</a>
+    </section>
+
+    <section>
+        <footer>
+            <div class="footer-content">
+                <p>&copy; 2025 Manikandan. All rights reserved.</p>
+                <div class="social-icons">
+                    <a href="https://mail.google.com/mail/?view=cm&to=kavimanikandan27@gmail.com&su=Inquiry&body=Hello,%20I%20would%20like%20to%20know%20more%20about%20your%20services."
+                        aria-label="Gmail" title="Send Email via Gmail" target="_blank" rel="noopener">
+                        <i class="fas fa-envelope"></i>
+                    </a>
+
+                    <a href="https://wa.me/917823999388?text=Hi" aria-label="WhatsApp" title="Chat on WhatsApp"
+                        target="_blank" rel="noopener">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                        <span class="sr-only">Chat on WhatsApp</span>
+                    </a>
+
+                    <a href="https://www.instagram.com/k._.manikandan" aria-label="Instagram" target="_blank"
+                        rel="noopener">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </section>
+
+    <script>
+        const form = document.getElementById("mealForm");
+        const tablesContainer = document.getElementById("tablesContainer");
+        const clearBtn = document.getElementById("clearBtn");
+        const searchInput = document.getElementById("searchInput");
+        const startDate = document.getElementById("startDate");
+        const endDate = document.getElementById("endDate");
+        const importFile = document.getElementById("importFile");
+        const formToggle = document.getElementById("formToggle");
+        let mealsData = JSON.parse(localStorage.getItem("multi_day_meals") || "{}");
+
+        // Set default date to today
+        form.date.value = new Date().toISOString().split("T")[0];
+
+
+
+        // Form toggle for mobile
+        let isFormVisible = window.innerWidth > 600;
+        form.classList.toggle("collapsed", !isFormVisible);
+        formToggle.textContent = isFormVisible ? "Hide Form" : "Show Form";
+        formToggle.style.display = window.innerWidth <= 600 ? "block" : "none";
+        formToggle.addEventListener("click", () => {
+            isFormVisible = !isFormVisible;
+            form.classList.toggle("collapsed", !isFormVisible);
+            formToggle.textContent = isFormVisible ? "Hide Form" : "Show Form";
+        });
+
+        // Validate numeric inputs
+        ["calories", "protein", "carbs", "fats"].forEach(id => {
+            form[id].addEventListener("input", () => {
+                if (Number(form[id].value) < 0) {
+                    form[id].value = 0;
+                    form[id].style.borderColor = "var(--error)";
+                } else {
+                    form[id].style.borderColor = "";
+                }
+            });
+        });
+
+        // Validate menu input
+        form.menu.addEventListener("input", () => {
+            const pattern = /^[A-Za-z0-9 ./,;''\[\]\{\}\*\-+]+$/;
+            if (!pattern.test(form.menu.value)) {
+                form.menu.style.borderColor = "var(--error)";
+            } else {
+                form.menu.style.borderColor = "";
+            }
+        });
+
+        function renderTables() {
+            tablesContainer.innerHTML = "";
+            const searchTerm = searchInput.value.toLowerCase();
+            const start = startDate.value ? new Date(startDate.value) : null;
+            const end = endDate.value ? new Date(endDate.value) : null;
+
+            Object.keys(mealsData)
+                .sort((a, b) => new Date(b) - new Date(a))
+                .filter(date => {
+                    if (start && new Date(date) < start) return false;
+                    if (end && new Date(date) > end) return false;
+                    return true;
+                })
+                .forEach(date => {
+                    const dayMeals = mealsData[date].filter(meal =>
+                        meal.menu.toLowerCase().includes(searchTerm)
+                    );
+                    if (dayMeals.length === 0) return;
+                    const totals = dayMeals.reduce(
+                        (acc, m) => ({
+                            calories: acc.calories + Number(m.calories || 0),
+                            protein: acc.protein + Number(m.protein || 0),
+                            carbs: acc.carbs + Number(m.carbs || 0),
+                            fats: acc.fats + Number(m.fats || 0),
+                        }),
+                        { calories: 0, protein: 0, carbs: 0, fats: 0 }
+                    );
+                    const section = document.createElement("div");
+                    section.className = "card";
+                    section.innerHTML = `
+                        <h3>${new Date(date).toLocaleDateString()}</h3>
+                        <div class="table-container">
+                            <table role="grid">
+                                <thead>
+                                    <tr>
+                                        <th>Meal</th>
+                                        <th>Menu</th>
+                                        <th>Calories</th>
+                                        <th>Protein</th>
+                                        <th>Carbs</th>
+                                        <th>Fats</th>
+                                        <th>Time</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${dayMeals
+                            .map(
+                                (m, i) => {
+                                    // Escape special characters for safe display
+                                    const escapedMenu = m.menu
+                                        .replace(/&/g, "&amp;")
+                                        .replace(/</g, "&lt;")
+                                        .replace(/>/g, "&gt;")
+                                        .replace(/"/g, "&quot;")
+                                        .replace(/'/g, "&#39;");
+                                    return `
+                                                    <tr>
+                                                        <td>${m.mealType}</td>
+                                                        <td>${escapedMenu}</td>
+                                                        <td>${m.calories}</td>
+                                                        <td>${m.protein}</td>
+                                                        <td>${m.carbs}</td>
+                                                        <td>${m.fats}</td>
+                                                        <td>${m.time
+                                            ? new Date(`1970-01-01T${m.time}`).toLocaleTimeString([], {
+                                                hour: "numeric",
+                                                minute: "2-digit",
+                                                hour12: true,
+                                            })
+                                            : ""
+                                        }</td>
+                                                        <td class="row-actions">
+                                                            <button onclick="editMeal('${date}',${i})" aria-label="Edit meal">Edit</button>
+                                                            <button onclick="deleteMeal('${date}',${i})" aria-label="Delete meal">Delete</button>
+                                                        </td>
+                                                    </tr>`;
+                                }
+                            )
+                            .join("")}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="total-line">
+                            <tr>
+                                <td>
+                            <span class="muted">Total:</span>
+                            <strong>${totals.calories} cal, ${totals.protein}g protein, ${totals.carbs}g carbs, ${totals.fats}g fats</strong>
+                             </td>
+                            <tr>
+                        </div>
+                    `;
+                    tablesContainer.appendChild(section);
+                });
+            localStorage.setItem("multi_day_meals", JSON.stringify(mealsData));
+        }
+
+        form.addEventListener("submit", e => {
+            e.preventDefault();
+            const date = form.date.value;
+            if (!date) {
+                alert("Please select a date");
+                return;
+            }
+            const calories = Number(form.calories.value) || 0;
+            if (calories < 0) {
+                alert("Calories cannot be negative");
+                return;
+            }
+            const menu = form.menu.value.trim();
+            const pattern = /^[A-Za-z0-9 ./,;''\[\]\{\}\*\-+]+$/;
+            if (!menu) {
+                form.menu.style.borderColor = "var(--error)";
+                alert("Menu cannot be empty");
+                return;
+            }
+            if (!pattern.test(menu)) {
+                form.menu.style.borderColor = "var(--error)";
+                alert("Menu can only include letters, numbers, and special characters (./,;''[]{}*-+)");
+                return;
+            }
+            const entry = {
+                mealType: form.mealType.value,
+                menu: menu,
+                calories: calories,
+                protein: Number(form.protein.value) || 0,
+                carbs: Number(form.carbs.value) || 0,
+                fats: Number(form.fats.value) || 0,
+                time: form.time.value,
+            };
+            mealsData[date] = mealsData[date] || [];
+            if (form.dataset.editing) {
+                const [d, i] = form.dataset.editing.split(",");
+                mealsData[d][i] = entry;
+                form.classList.remove("editing");
+                form.dataset.editing = "";
+                form.saveBtn.textContent = "Add Entry";
+            } else {
+                mealsData[date].push(entry);
+            }
+            const currentDate = form.date.value;
+            form.reset();
+            form.date.value = currentDate;
+            form.classList.add("success");
+            setTimeout(() => form.classList.remove("success"), 1000);
+            renderTables();
+        });
+
+        clearBtn.addEventListener("click", () => {
+            if (form.dataset.editing && !confirm("Clearing will cancel editing. Continue?")) {
+                return;
+            }
+            form.reset();
+            form.date.value = new Date().toISOString().split("T")[0];
+            form.classList.remove("editing");
+            form.dataset.editing = "";
+            form.saveBtn.textContent = "Add Entry";
+        });
+
+        window.deleteMeal = (date, i) => {
+            if (confirm("Delete this meal?")) {
+                mealsData[date].splice(i, 1);
+                if (mealsData[date].length === 0) delete mealsData[date];
+                renderTables();
+            }
+        };
+
+        window.editMeal = (date, i) => {
+            const m = mealsData[date][i];
+            form.mealType.value = m.mealType;
+            form.menu.value = m.menu;
+            form.calories.value = m.calories;
+            form.protein.value = m.protein;
+            form.carbs.value = m.carbs;
+            form.fats.value = m.fats;
+            form.time.value = m.time;
+            form.date.value = date;
+            form.dataset.editing = `${date},${i}`;
+            form.classList.add("editing");
+            form.saveBtn.textContent = "Update Entry";
+            if (window.innerWidth <= 600 && !isFormVisible) {
+                isFormVisible = true;
+                form.classList.remove("collapsed");
+                formToggle.textContent = "Hide Form";
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        function exportData() {
+            const dataStr = JSON.stringify(mealsData, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "meal_tracker_data.json";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        importFile.addEventListener("change", e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = event => {
+                try {
+                    const importedData = JSON.parse(event.target.result);
+                    mealsData = importedData;
+                    localStorage.setItem("multi_day_meals", JSON.stringify(mealsData));
+                    renderTables();
+                    alert("Data imported successfully!");
+                } catch {
+                    alert("Invalid JSON file");
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        searchInput.addEventListener("input", renderTables);
+        startDate.addEventListener("change", renderTables);
+        endDate.addEventListener("change", renderTables);
+
+        renderTables();
+    </script>
+
+    <script src="Js/script.js"></script>
+</body>
+
+</html>
