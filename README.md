@@ -127,4 +127,5 @@ For questions or feedback:
 
 ---
 
-*Note: Data is stored locally in your browser. For multi-device sync, consider a future backend integration.*
+# License
+© 2025 Manikandan. All rights reserved.
